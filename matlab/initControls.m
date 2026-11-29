@@ -18,5 +18,10 @@ assert(ismember(config.controllerMode,[0 1 2 3]),'controls:Config','Controller m
 assert(config.sensorConfig.updateRate*config.dt<=1+1e-12,'controls:Timing','dt must be <=1/updateRate.');
 assert(isscalar(config.particles)&&config.particles>=2&&fix(config.particles)==config.particles,'controls:Config','Invalid particle count.');
 % Provisional design targets, not assignment-specified numerical thresholds.
-config.requirements=struct('positionRMSE',0.5,'validTimeRate',95,'recoveryTime',3);
+% Availability benchmark: nominal 95% success, 20 s at 10 Hz (200 reads).
+% Keep this benchmark fixed when evaluating increased-dropout robustness cases.
+nominalAvailability=0.95; nominalReadCount=200;
+availabilityTarget=100*(nominalAvailability-2*sqrt(...
+    nominalAvailability*(1-nominalAvailability)/nominalReadCount));
+config.requirements=struct('positionRMSE',0.5,'validTimeRate',availabilityTarget,'recoveryTime',3);
 end

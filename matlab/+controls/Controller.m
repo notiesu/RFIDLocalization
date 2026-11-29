@@ -17,7 +17,10 @@ classdef Controller < handle
         function command = compute(obj, estimate, reader, ...
                 uncertainty, available, mode, dt)
 
-            % Maintain compatibility with existing calls
+            % Preserve the baseline-only compute(estimate,reader) interface.
+            if nargin < 4, uncertainty = 0; end
+            if nargin < 5, available = true; end
+            if nargin < 6, mode = 1; end
             if nargin < 7
                 dt = 0.1;
             end

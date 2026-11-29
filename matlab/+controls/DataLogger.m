@@ -101,12 +101,22 @@ classdef DataLogger < handle
         end
         function printStats(obj)
             s=obj.stats();
-            fprintf('Position RMSE/max: %.3f / %.3f m | valid RFID time: %.1f%%\n',s.positionRMSE,s.maxError,s.validTimeRate);
-            fprintf('Uncertainty mean/max: %.3f / %.3f m | separation mean/max: %.3f / %.3f m\n',...
-                s.meanPositionUncertainty,s.maxPositionUncertainty,s.meanTrackingDistance,s.maxTrackingDistance);
-            fprintf('Speed/turn limit usage: %.1f%% / %.1f%%\n',s.speedLimitUsage,s.turnRateLimitUsage);
+            fprintf('Samples: %d\n',s.samples);
+            fprintf('Duration: %.3f s\n',s.duration);
+            fprintf('Position RMSE: %.3f m\n',s.positionRMSE);
+            fprintf('Maximum position error: %.3f m\n',s.maxError);
+            fprintf('Valid RFID time: %.1f%%\n',s.validTimeRate);
+            fprintf('Mean position uncertainty (RMS spread): %.3f m\n',s.meanPositionUncertainty);
+            fprintf('Maximum position uncertainty (RMS spread): %.3f m\n',s.maxPositionUncertainty);
+            fprintf('Mean reader-tag separation: %.3f m\n',s.meanTrackingDistance);
+            fprintf('Maximum reader-tag separation: %.3f m\n',s.maxTrackingDistance);
+            fprintf('Time at speed-command limit (%.3f m/s): %.1f%%\n',obj.maxVelocity,s.speedLimitUsage);
+            fprintf('Time at turn-rate-command limit (+/-%.3f rad/s): %.1f%%\n',obj.maxTurnRate,s.turnRateLimitUsage);
             for i=1:numel(s.recoveryEvents)
-                e=s.recoveryEvents{i}; fprintf('Recovery %s at %.2f s: %s (%.2f s)\n',e.event,e.start,e.status,e.recoveryTime);
+                e=s.recoveryEvents{i};
+                fprintf('Recovery %s at %.2f s: %s; recovery time: ',e.event,e.start,e.status);
+                if isfinite(e.recoveryTime), fprintf('%.3f s\n',e.recoveryTime);
+                else, fprintf('N/A\n'); end
             end
         end
     end

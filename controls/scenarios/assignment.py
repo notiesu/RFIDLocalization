@@ -12,15 +12,17 @@ DEFAULT_OUTPUT = Path(__file__).resolve().parents[2] / "scenarios" / "assignment
 def generateScenarios(outputDir: Path) -> list[Path]:
     """Use a [0,10] x [0,10] m workspace; reader initially at (0,0).
 
-    All tags start at (2,2), travel at 0.3 m/s, and run for 20 s at 10 Hz.
+    All tags start at (2,2) and run for 20 s at 10 Hz. The straight path
+    ends at x=5 m (0.15 m/s); the other paths travel at 0.3 m/s.
     Exact paths and numeric parameters are our choices, not prescribed values.
     """
     duration, dt, speed = 20.0, 0.1, 0.3
+    straightSpeed = (5.0 - 2.0) / duration
     radius = speed * duration / (pi / 2)
     rows = {"straight": [], "turning": [], "abrupt_maneuver": []}
     for i in range(round(duration / dt) + 1):
         time = i * dt
-        rows["straight"].append((time, 2 + speed * time, 2, speed, 0))
+        rows["straight"].append((time, 2 + straightSpeed * time, 2, straightSpeed, 0))
         angle = speed * time / radius
         rows["turning"].append((
             time, 2 + radius * sin(angle), 2 + radius * (1 - cos(angle)),

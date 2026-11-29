@@ -6,6 +6,7 @@ time=(0:0.1:20)'; speed=0.3; n=numel(time);
 event=repmat("",n,1);
 switch char(name)
     case 'straight'
+        speed=(5-2)/20; % End at x=5 m after 20 s, starting at x=2 m.
         x=2+speed*time; y=2*ones(n,1);
         vx=speed*ones(n,1); vy=zeros(n,1);
     case 'turning'

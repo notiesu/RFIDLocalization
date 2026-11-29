@@ -13,34 +13,57 @@ for i=1:n
     velocity(i,:)=[e.reader.velocity e.command.velocity]; turn(i,:)=[e.reader.turnSpeed e.command.turnRate];
 end
 names={'trajectories','localization','rssi','valid_reads','speed','turn_rate'};
-titles={'Trajectories and workspace','Localization quality','Valid RSSI measurements',...
+titles={'Tag and reader trajectories','Localization quality','Valid RSSI measurements',...
     'Valid RFID reads','Reader speed','Reader turn rate'};
 figureHandles=gobjects(numel(names),1);
 for i=1:numel(names)
     figureHandles(i)=figure('Name',titles{i},'NumberTitle','off','Color','white',...
-        'Position',[100 100 900 600]);
+        'WindowStyle','normal','Units','pixels','Position',[100 100 800 800]);
     switch names{i}
         case 'trajectories'
             plot(truth(:,1),truth(:,2),estimate(:,1),estimate(:,2),reader(:,1),reader(:,2));
-            legend('True tag','Estimate','Reader'); hold on;
-            rectangle('Position',[0 0 10 10],'LineStyle',':');
+            legend('True tag','Estimate','Reader');
             axis equal; xlabel('x (m)'); ylabel('y (m)');
+            points=[truth;estimate;reader];
+            xBounds=paddedLimits(points(:,1)); yBounds=paddedLimits(points(:,2));
+            halfRange=max(diff(xBounds),diff(yBounds))/2;
+            xlim(mean(xBounds)+[-halfRange halfRange]);
+            ylim(mean(yBounds)+[-halfRange halfRange]);
         case 'localization'
             plot(time,[error uncertainty]); legend('Position error','Estimated RMS spread');
             xlabel('Time (s)'); ylabel('Distance (m)');
+            ylim(paddedLimits([error;uncertainty]));
         case 'rssi'
             plot(time,rssi,'.'); xlabel('Time (s)'); ylabel('RSSI (dBm)');
+            ylim(paddedLimits(rssi));
         case 'valid_reads'
             stairs(time,double(available)); ylim([-0.1 1.1]); yticks([0 1]);
             yticklabels({'Invalid','Valid'}); xlabel('Time (s)'); ylabel('Latest scheduled RFID read');
         case 'speed'
             plot(time,velocity); yline(logger.maxVelocity,':'); legend('Reader','Command','Limit');
             xlabel('Time (s)'); ylabel('Speed (m/s)');
+            ylim(paddedLimits([velocity(:);logger.maxVelocity]));
         case 'turn_rate'
             plot(time,turn); yline(logger.maxTurnRate,':'); yline(-logger.maxTurnRate,':');
             legend('Reader','Command','Upper limit','Lower limit');
             xlabel('Time (s)'); ylabel('Turn rate (rad/s)');
+            ylim(paddedLimits([turn(:);logger.maxTurnRate;-logger.maxTurnRate]));
     end
-    grid on; title(titles{i}); set(gca,'FontSize',12);
+    if ~strcmp(names{i},'trajectories'), xlim(paddedLimits(time)); end
+    grid on; title(titles{i});
+    set(gca,'FontSize',12,'Color','white','XColor','black','YColor','black','ZColor','black',...
+        'Units','normalized','Position',[0.16 0.16 0.78 0.78]);
+    pbaspect([1 1 1]);
+    set(findall(figureHandles(i),'Type','text'),'Color','black');
+    set(findall(figureHandles(i),'Type','legend'),'TextColor','black','Color','white','EdgeColor','black');
 end
+end
+
+function limits=paddedLimits(values)
+% Ignore unavailable samples and retain a useful range for constant signals.
+values=values(isfinite(values));
+if isempty(values), limits=[0 1]; return; end
+lower=min(values); upper=max(values);
+padding=0.1*max(upper-lower,0.1);
+limits=[lower-padding upper+padding];
 end
