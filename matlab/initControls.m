@@ -14,7 +14,7 @@ config.dt=scenario.dt;
 config.stopTime=(numel(scenario.states)-1)*scenario.dt; config.workspace=[0 10 0 10];
 scenario.workspace=config.workspace;
 config.sensorConfig.validate();
-assert(ismember(config.controllerMode,[0 1 2]),'controls:Config','Controller mode must be 0, 1 or 2.');
+assert(ismember(config.controllerMode,[0 1 2 3]),'controls:Config','Controller mode must be 0, 1, 2 or 3.');
 assert(config.sensorConfig.updateRate*config.dt<=1+1e-12,'controls:Timing','dt must be <=1/updateRate.');
 assert(isscalar(config.particles)&&config.particles>=2&&fix(config.particles)==config.particles,'controls:Config','Invalid particle count.');
 % Provisional design targets, not assignment-specified numerical thresholds.

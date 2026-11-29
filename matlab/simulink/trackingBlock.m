@@ -92,11 +92,11 @@ switch role
         end
     case 'controller'
         vector=block.InputPort(1).Data; mode=block.InputPort(3).Data;
-        assert(ismember(mode,[0 1 2]),'controls:Controller','Invalid controller selection.');
+        assert(ismember(mode,[0 1 2 3]),'controls:Controller','Invalid controller selection.');
         command=controls.Utils.command();
         if block.InputPort(5).Data~=0&&mode~=0
             estimate=controls.Utils.vectorState(vector); reader=unpackReader(block.InputPort(2).Data);
-            command=data.component.compute(estimate,reader,block.InputPort(4).Data,block.InputPort(6).Data~=0,mode);
+            command=data.component.compute(estimate,reader,block.InputPort(4).Data,block.InputPort(6).Data~=0,mode,c.dt);
         end
         out={[command.turnRate;command.velocity]};
     case 'logger'

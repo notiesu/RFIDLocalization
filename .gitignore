@@ -53,3 +53,15 @@ output/
 *.cpp
 *.h
 *.hpp
+
+# macOS system files
+.DS_Store
+
+# Generated MATLAB simulation results
+matlab/*_results.mat
+matlab/presentation_figures/
+matlab/simulation_exports/
+
+# MATLAB generated cache
+*.slxc
+slprj/
