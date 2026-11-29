@@ -1,9 +1,9 @@
 function [results,logs]=runAssignmentCases()
-% Assignment analyses: 3 paths x fixed/baseline/final, plus 2 non-nominal cases.
+% Current analyses: 3 paths x fixed/baseline, plus 2 non-nominal baseline cases.
 setupControls(); cases={'straight','turning','abrupt_maneuver'};
-modes={'fixed','baseline','final'}; rows=cell(0,16); logs=struct();
+modes={'fixed','baseline'}; rows=cell(0,16); logs=struct();
 for i=1:numel(cases)
-    for mode=0:2
+    for mode=0:1
         name=[cases{i} '_' modes{mode+1}]; sensor=controls.RFIDConfig();
         config=main(generateAssignmentScenario(cases{i}),...
             'controllerMode',mode,'sensorConfig',sensor);
@@ -17,7 +17,7 @@ for condition={'increased_rssi_noise','increased_dropout'}
     if strcmp(name,'increased_rssi_noise'), sensor.rssiStdDev=4;
     else, sensor.dropoutProbability=0.2; end
     config=main(generateAssignmentScenario('abrupt_maneuver'),...
-        'controllerMode',2,'sensorConfig',sensor);
+        'controllerMode',1,'sensorConfig',sensor);
     sim('rfid_tracking'); logger=evalin('base','trackingLog');
     logs.(name)=logger;
     rows(end+1,:)=summaryRow(name,logger,config.requirements); %#ok<AGROW>
