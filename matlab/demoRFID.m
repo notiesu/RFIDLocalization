@@ -32,10 +32,9 @@ scenario = uidropdown(p, ...
 
 uilabel(p,'Text','Controller');
 mode = uidropdown(p, ...
-    'Items',{'Fixed reader','Baseline P','Quality-aware P', ...
-             'PI','Final PID'}, ...
-    'ItemsData',[0 1 2 4 3], ...
-    'Value',3, ...
+    'Items',{'Fixed reader','Baseline proportional','Final PID'}, ...
+    'ItemsData',[0 1 2], ...
+    'Value',2, ...
     'ValueChangedFcn',@controllerChanged);
 
 kp = numericField(p,'Kv',1,[0 Inf]);
@@ -130,17 +129,12 @@ lastLog = [];
 
         switch mode.Value
 
-            case {0,1,2}
+            case {0,1}
                 kp.Value = 0.5;
                 ki.Value = 0;
                 kd.Value = 0;
 
-            case 4
-                kp.Value = 0.5;
-                ki.Value = 0.2;
-                kd.Value = 0;
-
-            case 3
+            case 2
                 kp.Value = 1;
                 ki.Value = 0.2;
                 kd.Value = 0.1;
@@ -176,7 +170,7 @@ lastLog = [];
     function resetDefaults(~,~)
 
         scenario.Value = 'straight';
-        mode.Value = 3;
+        mode.Value = 2;
 
         kp.Value = 1;
         ki.Value = 0.2;
@@ -215,18 +209,10 @@ lastLog = [];
 
             controllerMode = mode.Value;
 
-            % PI uses the PID implementation with Kd = 0.
-            derivativeGain = kd.Value;
-
-            if controllerMode == 4
-                controllerMode = 3;
-                derivativeGain = 0;
-            end
-
             controller = controls.ControllerConfig( ...
                 'Kv',kp.Value, ...
                 'Ki',ki.Value, ...
-                'Kd',derivativeGain, ...
+                'Kd',kd.Value, ...
                 'Kw',kw.Value, ...
                 'desiredDistance',distance.Value, ...
                 'maxVelocity',maxSpeed.Value, ...

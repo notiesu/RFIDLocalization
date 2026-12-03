@@ -27,8 +27,7 @@ classdef Controller < handle
 
             % Mode 0: Fixed reader
             % Mode 1: Baseline proportional pursuit
-            % Mode 2: Quality-aware proportional standoff
-            % Mode 3: Quality-aware PID standoff
+            % Mode 2: Final PID standoff
 
             command = controls.Utils.command();
 
@@ -61,23 +60,8 @@ classdef Controller < handle
                 velocity = min(c.maxVelocity, ...
                     c.Kv * distance) * headingGain;
 
-            % Mode 2: Original quality-aware controller
+            % Mode 2: Final PID controller
             elseif mode == 2
-
-                target = max(0, distance - c.desiredDistance);
-
-                if ~available || ~isfinite(uncertainty)
-                    gain = 0;
-                else
-                    gain = 1 / ...
-                        (1 + uncertainty / c.uncertaintyScale);
-                end
-
-                velocity = min(c.maxVelocity, ...
-                    c.Kv * target) * headingGain * gain;
-
-            % Mode 3: New PID controller
-            elseif mode == 3
 
                 distanceError = distance - c.desiredDistance;
 

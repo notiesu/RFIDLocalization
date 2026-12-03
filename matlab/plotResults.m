@@ -21,14 +21,13 @@ for i=1:numel(names)
         'WindowStyle','normal','Units','pixels','Position',[100 100 800 800]);
     switch names{i}
         case 'trajectories'
-            plot(truth(:,1),truth(:,2),estimate(:,1),estimate(:,2),reader(:,1),reader(:,2));
-            legend('True tag','Estimate','Reader');
+            paths=plot(truth(:,1),truth(:,2),estimate(:,1),estimate(:,2),...
+                reader(:,1),reader(:,2),'LineWidth',1.5);
+            set(paths(1),'Color',[0 0.447 0.741]);
+            set(paths(2),'Color',[0.85 0.325 0.098]);
+            set(paths(3),'Color',[1 0.65 0]);
             axis equal; xlabel('x (m)'); ylabel('y (m)');
-            points=[truth;estimate;reader];
-            xBounds=paddedLimits(points(:,1)); yBounds=paddedLimits(points(:,2));
-            halfRange=max(diff(xBounds),diff(yBounds))/2;
-            xlim(mean(xBounds)+[-halfRange halfRange]);
-            ylim(mean(yBounds)+[-halfRange halfRange]);
+            xlim([-2 12]); ylim([0 10]);
         case 'localization'
             plot(time,[error uncertainty]); legend('Position error','Estimated RMS spread');
             xlabel('Time (s)'); ylabel('Distance (m)');
@@ -50,10 +49,16 @@ for i=1:numel(names)
             ylim(paddedLimits([turn(:);logger.maxTurnRate;-logger.maxTurnRate]));
     end
     if ~strcmp(names{i},'trajectories'), xlim(paddedLimits(time)); end
-    grid on; title(titles{i});
+    grid on;
     set(gca,'FontSize',12,'Color','white','XColor','black','YColor','black','ZColor','black',...
         'Units','normalized','Position',[0.16 0.16 0.78 0.78]);
-    pbaspect([1 1 1]);
+    if strcmp(names{i},'trajectories')
+        set(figureHandles(i),'Position',[100 100 840 620]);
+        set(gca,'Position',[0.10 0.12 0.87 0.85]);
+        pbaspect('auto'); title(''); legend off;
+    else
+        title(titles{i}); pbaspect([1 1 1]);
+    end
     set(findall(figureHandles(i),'Type','text'),'Color','black');
     set(findall(figureHandles(i),'Type','legend'),'TextColor','black','Color','white','EdgeColor','black');
 end

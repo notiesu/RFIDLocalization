@@ -1,13 +1,13 @@
 
 function [results,logs] = runAssignmentCases()
 % Assignment analyses:
-% 3 trajectories x 4 controllers + 2 non-nominal PID cases.
+% 3 trajectories x 3 modes + 2 non-nominal PID cases.
 
 setupControls();
 
 cases = {'straight','turning','abrupt_maneuver'};
 
-modes = {'fixed','baseline','quality_p','final'};
+modes = {'fixed','baseline','final'};
 
 rows = cell(0,16);
 logs = struct();
@@ -15,12 +15,12 @@ logs = struct();
 % Nominal trajectory testing
 for i = 1:numel(cases)
 
-    for mode = 0:3
+    for mode = 0:2
 
         name = [cases{i} '_' modes{mode+1}];
         sensor = controls.RFIDConfig();
 
-        if mode == 3
+        if mode == 2
             controllerConfig = finalControllerConfig();
         else
             controllerConfig = controls.ControllerConfig();
@@ -47,17 +47,15 @@ end
 for condition = {'increased_rssi_noise','increased_dropout'}
 
     name = condition{1};
-    sensor = controls.RFIDConfig();
-
     if strcmp(name,'increased_rssi_noise')
-        sensor.rssiStdDev = 4;
+        sensor = increasedRSSINoiseConfig();
     else
-        sensor.dropoutProbability = 0.2;
+        sensor = increasedDropoutConfig();
     end
 
     config = main( ...
         generateAssignmentScenario('abrupt_maneuver'), ...
-        'controllerMode', 3, ...
+        'controllerMode', 2, ...
         'sensorConfig', sensor, ...
         'controllerConfig', finalControllerConfig());
 

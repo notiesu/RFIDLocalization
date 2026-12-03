@@ -59,21 +59,19 @@ numerical choices implement the assignment's three required path categories.
 controllerMode selects:
   0  Fixed reader: uncontrolled/localization reference case.
   1  Baseline: proportional heading-and-speed pursuit.
-  2  Quality-aware proportional standoff control.
-  3  Final: PID standoff control with filtered derivative, bounded integral,
+  2  Final: PID standoff control with filtered derivative, bounded integral,
      conditional integration, and uncertainty/read-validity speed scaling.
-Use the feature branch's tuned settings for the final controller:
-  main(generateAssignmentScenario('turning'),'controllerMode',3,...
-       'controllerConfig',finalControllerConfig());
-The saved model's port layout and diagram edits are preserved. Its selector
-label predates the new PID mode; set controlConfig.controllerMode through main
-or set the selector value to the desired mode explicitly.
+main uses finalControllerConfig() by default when mode 2 is selected:
+  main(generateAssignmentScenario('turning'),'controllerMode',2);
+An explicitly supplied controllerConfig overrides that preset. The PID preset
+came from feature/final-controller, commit 8d31213: Kv=1, Ki=0.2, Kd=0.1,
+Kw=2, derivativeTau=0.3 s, integralLimit=10. The repository does not document
+a tuning procedure for these values. The saved model layout is unchanged.
 
 OPTIONAL INTERACTIVE INTERFACE
   demoRFID
 This opens the feature branch's interactive controls and result plots. It
-supports fixed, baseline P, quality-aware P, PI, and final PID selections.
-PI uses mode 3 with derivative gain set to zero; it is not a separate model mode.
+supports exactly three selections: fixed reader, baseline proportional, final PID.
 
 Initialize each new scenario/controller with main before pressing Run. To
 change parameters, supply options to main; for example:
@@ -92,19 +90,18 @@ From this folder, enter:
   [results,logs]=runAssignmentCases();
   results
 
-This initializes and runs twelve nominal combinations (each of straight,
-turning and abrupt_maneuver with all four controller modes), then two
-robustness cases on abrupt_maneuver with the tuned final PID controller:
+This initializes and runs nine nominal combinations (each of straight,
+turning and abrupt_maneuver with all three modes), then two
+robustness cases on abrupt_maneuver with the final PID preset:
   increased_rssi_noise: RSSI standard deviation 4 dB instead of 2 dB.
   increased_dropout: dropout probability 0.20 instead of 0.05.
 Each run uses seed 42 for sensing and seed 43 for the particle filter.
 
 results contains the metrics and requirement-compliance columns. logs retains
 the separate case loggers. Nominal field names are:
-  straight_fixed, straight_baseline, straight_quality_p, straight_final
-  turning_fixed, turning_baseline, turning_quality_p, turning_final
-  abrupt_maneuver_fixed, abrupt_maneuver_baseline,
-  abrupt_maneuver_quality_p, abrupt_maneuver_final
+  straight_fixed, straight_baseline, straight_final
+  turning_fixed, turning_baseline, turning_final
+  abrupt_maneuver_fixed, abrupt_maneuver_baseline, abrupt_maneuver_final
 Robustness fields are increased_rssi_noise and increased_dropout.
 To reproduce figures and inspect metrics for a particular case:
   plotResults(logs.turning_baseline);
@@ -131,6 +128,34 @@ MATLAB's figure Save/Export tools, or explicitly export data when desired:
   trackingLog.exportCSV('tracking.csv');
   save('results.mat','results','logs');
   writetable(results,'comparison.csv');
+
+RUN ROBUSTNESS CASES ONLY
+The two non-nominal sensor configurations have explicit source files:
+  increasedRSSINoiseConfig.m: RSSI sigma=4 dB (nominal: 2 dB).
+  increasedDropoutConfig.m: random dropout=20% (nominal: 5%).
+All other sensor settings remain nominal. Both cases use the nominal abrupt
+maneuver trajectory, final PID preset, and seed 42, so only one sensor setting
+changes per case. These are the same robustness cases included by
+runAssignmentCases; no new trajectories are generated.
+
+To run just these two cases:
+  runExtraCases
+Outputs remain in the Workspace:
+  extraResults: two-row metrics table.
+  extraLogs: DataLoggers named increased_rssi_noise and increased_dropout.
+  extraConfigs: the complete configuration used for each run.
+  extraTrajectory: the shared nominal abrupt-maneuver trajectory.
+For example:
+  plotResults(extraLogs.increased_rssi_noise);
+  extraLogs.increased_dropout.printStats();
+Compare against logs.abrupt_maneuver_final from the nominal batch.
+
+To initialize one robustness case for GUI Run:
+  main(generateAssignmentScenario('abrupt_maneuver'),'controllerMode',2,...
+       'sensorConfig',increasedRSSINoiseConfig());
+Optional explicit saving:
+  save('extraCases.mat','extraResults','extraLogs','extraConfigs','extraTrajectory');
+Nothing is saved or plotted automatically, and the SLX is not modified on disk.
 
 IMPLEMENTATION REFERENCE
 main.m / initControls.m: model initialization, configuration and requirements.

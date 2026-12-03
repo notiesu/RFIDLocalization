@@ -92,7 +92,7 @@ switch role
         end
     case 'controller'
         vector=block.InputPort(1).Data; mode=block.InputPort(3).Data;
-        assert(ismember(mode,[0 1 2 3]),'controls:Controller','Invalid controller selection.');
+        assert(ismember(mode,[0 1 2]),'controls:Controller','Select 0 (fixed), 1 (baseline P), or 2 (final PID).');
         command=controls.Utils.command();
         if block.InputPort(5).Data~=0&&mode~=0
             estimate=controls.Utils.vectorState(vector); reader=unpackReader(block.InputPort(2).Data);
