@@ -1,5 +1,5 @@
 function config = finalControllerConfig()
-% Final PID settings used for nominal and robustness runs.
+% Final PID settings used for nominal and robustness runs
 
 config = controls.ControllerConfig( ...
     'Kv', 1.0, ...
