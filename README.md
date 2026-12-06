@@ -1,7 +1,7 @@
 # RFID controls prototype (Python)
 
-Create a MATLAB project from the existing `matlab/` folder. Project metadata is
-left for MATLAB to initialize locally; see the instructions below.
+For the MATLAB/Simulink assignment, set MATLAB's Current Folder to `matlab/`
+and enter `main()` to open the model. A MATLAB project is optional.
 
 The [MATLAB assignment implementation](matlab/README.txt) contains one particle
 filter, baseline/final controllers, the six Simulink subsystems, and required

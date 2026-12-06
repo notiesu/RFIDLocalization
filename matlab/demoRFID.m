@@ -92,15 +92,17 @@ status.Layout.Column = [1 2];
 
 %% Right panel: results
 
-right = uigridlayout(layout,[4 2]);
-right.RowHeight = {35,90,'1x','1x'};
+right = uigridlayout(layout,[5 2]);
+right.RowHeight = {35,260,150,260,260};
 right.ColumnWidth = {'1x','1x'};
+right.Scrollable = 'on';
 
 heading = uilabel(right, ...
     'Text','RFID Tracking Performance', ...
     'FontSize',22, ...
     'FontWeight','bold');
 heading.Layout.Column = [1 2];
+heading.Layout.Row = 1;
 
 metrics = uitextarea(right, ...
     'Editable','off', ...
@@ -108,17 +110,34 @@ metrics = uitextarea(right, ...
     'FontSize',13, ...
     'Value',{'Run a simulation to display results.'});
 metrics.Layout.Column = [1 2];
+metrics.Layout.Row = 2;
+
+eventPanel = uipanel(right,'Title','Events');
+eventPanel.Layout.Row = 3;
+eventPanel.Layout.Column = [1 2];
+eventLayout = uigridlayout(eventPanel,[1 1]);
+eventList = uitextarea(eventLayout, ...
+    'Editable','off', ...
+    'FontName','Monospaced', ...
+    'FontSize',11, ...
+    'FontColor','black', ...
+    'BackgroundColor','white', ...
+    'Value',{'Run a simulation to display timestep events.'});
 
 ax1 = uiaxes(right);
+ax1.Layout.Row = 4; ax1.Layout.Column = 1;
 title(ax1,'Tag and Reader Trajectories');
 
 ax2 = uiaxes(right);
+ax2.Layout.Row = 4; ax2.Layout.Column = 2;
 title(ax2,'Localization Error');
 
 ax3 = uiaxes(right);
+ax3.Layout.Row = 5; ax3.Layout.Column = 1;
 title(ax3,'Reader-to-Tag Separation');
 
 ax4 = uiaxes(right);
+ax4.Layout.Row = 5; ax4.Layout.Column = 2;
 title(ax4,'Reader Velocity');
 
 lastLog = [];
@@ -202,6 +221,7 @@ lastLog = [];
         detailButton.Enable = 'off';
         lastLog = [];
         metrics.Value = {'Running new simulation...'};
+        eventList.Value = {'Running new simulation...'};
         status.Text = 'Running simulation...';
         drawnow;
 
@@ -238,7 +258,8 @@ lastLog = [];
             logger = evalin('base','trackingLog');
 
             updatePlots(logger,config);
-            updateMetrics(logger);
+            updateMetrics(logger,config.requirements.recoveryTime);
+            eventList.Value = logger.eventMessages();
 
             lastLog = logger;
             detailButton.Enable = 'on';
@@ -248,6 +269,7 @@ lastLog = [];
 
             status.Text = 'Simulation failed.';
             metrics.Value = {'Simulation failed. No new results.'};
+            eventList.Value = {'Simulation failed. No new events.'};
 
             uialert(fig,ME.message,'Simulation Error');
 
@@ -380,26 +402,8 @@ lastLog = [];
 
 %% Display numerical performance
 
-    function updateMetrics(logger)
-
-        s = logger.stats();
-
-        violations = sum(cellfun(@(e) ...
-            abs(e.reader.velocity) > logger.maxVelocity+1e-9 || ...
-            abs(e.reader.turnSpeed) > logger.maxTurnRate+1e-9, ...
-            logger.entries));
-
-        metrics.Value = {
-            sprintf('Position RMSE: %.4f m     Max error: %.4f m', ...
-                s.positionRMSE,s.maxError)
-
-            sprintf('Mean separation: %.4f m   Availability: %.1f%%', ...
-                s.meanTrackingDistance,s.validTimeRate)
-
-            sprintf('Mean uncertainty: %.4f m  Limit violation samples: %d', ...
-                s.meanPositionUncertainty,violations)
-        };
-
+    function updateMetrics(logger,recoveryTimeLimit)
+        metrics.Value = logger.statsMessages(recoveryTimeLimit);
     end
 
 %% Detailed plots

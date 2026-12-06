@@ -9,7 +9,7 @@ cases = {'straight','turning','abrupt_maneuver'};
 
 modes = {'fixed','baseline','final'};
 
-rows = cell(0,16);
+rows = cell(0,19);
 logs = struct();
 
 % Nominal trajectory testing
@@ -85,7 +85,10 @@ names = {
     'AvailabilityMet', ...
     'ActuatorLimitsMet', ...
     'RecoveryMet', ...
-    'UnrecoveredEvents'
+    'UnrecoveredEvents', ...
+    'RecoveredEvents', ...
+    'CensoredEvents', ...
+    'MaintainedEvents'
 };
 
 results = cell2table(rows,'VariableNames',names);
@@ -96,40 +99,7 @@ function row = summaryRow(name,logger,requirements)
 
 s = logger.stats();
 
-recovery = [];
-incomplete = 0;
-
-for i = 1:numel(s.recoveryEvents)
-
-    event = s.recoveryEvents{i};
-
-    if strcmp(event.status,'recovered')
-        recovery(end+1) = event.recoveryTime;
-    else
-        incomplete = incomplete + 1;
-    end
-
-end
-
-maxRecovery = NaN;
-
-if ~isempty(recovery)
-    maxRecovery = max(recovery);
-end
-
-recoveryMet = "n/a";
-
-if ~isempty(s.recoveryEvents)
-
-    recoveryMet = "no";
-
-    if incomplete == 0 && ...
-            maxRecovery <= requirements.recoveryTime
-
-        recoveryMet = "yes";
-
-    end
-end
+recovery = logger.recoverySummary(requirements.recoveryTime);
 
 limitsMet = all(cellfun(@(e) ...
     abs(e.reader.velocity) <= logger.maxVelocity+1e-9 && ...
@@ -147,12 +117,15 @@ row = {
     s.maxTrackingDistance, ...
     s.speedLimitUsage, ...
     s.turnRateLimitUsage, ...
-    maxRecovery, ...
+    recovery.maxRecoveryTime, ...
     s.positionRMSE <= requirements.positionRMSE, ...
     s.validTimeRate >= requirements.validTimeRate, ...
     limitsMet, ...
-    recoveryMet, ...
-    incomplete
+    recovery.recoveryMet, ...
+    recovery.unrecoveredEvents, ...
+    recovery.recoveredEvents, ...
+    recovery.censoredEvents, ...
+    recovery.maintainedEvents
 };
 
 end
